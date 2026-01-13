@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Family Tree</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-width: 320px;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+        }
+        
+        .main-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .sub-title {
+            font-size: 1.4rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .user-id {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        /* Stats Section */
+        .stats-container {
+            background-color: #f8f9fa;
+            padding: 25px 40px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: flex;
+            min-height: 700px;
+        }
+        
+        /* Left Sidebar */
+        .sidebar-left {
+            width: 300px;
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .action-button {
+            width: 100%;
+            padding: 16px 20px;
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            color: #3498db;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .action-button:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .action-button.secondary {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+        
+        .action-button.secondary:hover {
+            background: #2ecc71;
+            color: white;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .add-member-section {
+            margin-top: 20px;
+        }
+        
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .member-option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .member-option:hover {
+            border-color: #3498db;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .member-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f7ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #3498db;
+        }
+        
+        .member-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* Center Area - Tree Visualization */
+        .tree-area {
+            flex: 1;
+            padding: 30px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+            position: relative;
+            overflow: auto;
+        }
+        
+        #treeVisualization {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: none;
+        }
+        
+        .tree-placeholder {
+            text-align: center;
+            color: #95a5a6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+        }
+        
+        .tree-placeholder h2 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .tree-placeholder p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+        
+        .tree-start-options {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .start-option {
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 15px;
+            padding: 30px;
+            width: 250px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .start-option:hover {
+            border-color: #3498db;
+            background: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .start-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .start-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .start-desc {
+            font-size: 1rem;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+        
+        /* Tree Container */
+        .tree-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+            padding: 20px;
+        }
+        
+        .tree-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .tree-nodes {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            gap: 80px;
+        }
+        
+        /* Tree Levels */
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            position: relative;
+        }
+        
+        /* Tree Node */
+        .tree-node {
+            background: white;
+            border: 3px solid #3498db;
+            border-radius: 12px;
+            padding: 15px;
+            width: 180px;
+            min-height: 90px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            margin: 0 15px;
+        }
+        
+        .tree-node:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-color: #2ecc71;
+        }
+        
+        .tree-node.selected {
+            border-color: #e74c3c;
+            background-color: #ffeaea;
+            transform: translateY(-3px);
+        }
+        
+        .tree-node.male {
+            border-color: #3498db;
+            background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%);
+        }
+        
+        .tree-node.female {
+            border-color: #e84393;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+        }
+        
+        .tree-node.other {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        }
+        
+        .node-name {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+            line-height: 1.2;
+            min-height: 2.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+        
+        .node-relationship {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+            font-style: italic;
+            min-height: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .node-gender {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        
+        /* Parent Level */
+        .parents-level {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            position: relative;
+            width: 100%;
+        }
+        
+        .parent-couple {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+        }
+        
+        .couple-connector {
+            position: absolute;
+            width: 60px;
+            height: 3px;
+            background-color: #9b59b6;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+        
+        /* Main Level */
+        .main-level {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            min-height: 200px;
+        }
+        
+        .main-row {
+            display: flex;
+            align-items: center;
+            position: relative;
+            gap: 40px;
+        }
+        
+        .siblings-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            max-width: 200px;
+        }
+        
+        .main-person-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            min-width: 300px;
+        }
+        
+        .main-person-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+        
+        .main-person-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .spouse-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .spouse-connector {
+            position: absolute;
+            width: 40px;
+            height: 3px;
+            background-color: #9b59b6;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+        
+        /* Children Level */
+        .children-level {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            position: relative;
+            width: 100%;
+        }
+        
+        /* Vertical connectors */
+        .vertical-connector {
+            position: absolute;
+            width: 2px;
+            background-color: #3498db;
+            z-index: 1;
+        }
+        
+        /* Parent to child connector */
+        .parent-child-connector {
+            position: absolute;
+            height: 60px;
+            width: 2px;
+            background-color: #3498db;
+        }
+        
+        /* Multiple parents connector */
+        .multiple-parents-connector {
+            position: absolute;
+            height: 2px;
+            background-color: #3498db;
+        }
+        
+        /* Sibling connector */
+        .sibling-connector {
+            position: absolute;
+            height: 2px;
+            background-color: #f39c12;
+            top: 50%;
+            z-index: 1;
+        }
+        
+        /* Right Sidebar */
+        .sidebar-right {
+            width: 300px;
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-width: 300px;
+        }
+        
+        .controls-section {
+            flex: 1;
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .control-button {
+            width: 100%;
+            padding: 14px 20px;
+            background: white;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            color: #e74c3c;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-button:hover {
+            background: #e74c3c;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .control-button.secondary {
+            border-color: #f39c12;
+            color: #f39c12;
+        }
+        
+        .control-button.secondary:hover {
+            background: #f39c12;
+            color: white;
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .control-button.tertiary {
+            border-color: #9b59b6;
+            color: #9b59b6;
+        }
+        
+        .control-button.tertiary:hover {
+            background: #9b59b6;
+            color: white;
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+        }
+        
+        .selected-member-section {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+        
+        .selected-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .selected-placeholder {
+            text-align: center;
+            color: #95a5a6;
+            padding: 20px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .selected-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .selected-placeholder p {
+            font-size: 1rem;
+            margin: 5px 0;
+        }
+        
+        .selected-placeholder p:last-child {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            color: #7f8c8d;
+        }
+        
+        .selected-member {
+            text-align: center;
+        }
+        
+        .selected-member i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+        
+        .selected-member h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+        
+        .selected-member p {
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .modal-header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .modal-header h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .modal-body {
+            margin-bottom: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .relationship-options {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .radio-option input[type="radio"] {
+            width: auto;
+        }
+        
+        .select-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .select-group select {
+            flex: 1;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn-primary {
+            flex: 1;
+            padding: 14px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-wrap: wrap;
+            }
+            
+            .sidebar-left, .sidebar-right {
+                width: 100%;
+                min-width: 100%;
+                border: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .tree-area {
+                min-height: 600px;
+                order: 2;
+            }
+            
+            .sidebar-left {
+                order: 1;
+            }
+            
+            .sidebar-right {
+                order: 3;
+            }
+            
+            .tree-node {
+                width: 160px;
+                padding: 12px;
+                margin: 0 10px;
+            }
+            
+            .main-row {
+                gap: 30px;
+            }
+            
+            .main-person-container {
+                min-width: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .sub-title {
+                font-size: 1.2rem;
+            }
+            
+            .stats-container {
+                padding: 15px 20px;
+            }
+            
+            .stat-number {
+                font-size: 2.2rem;
+            }
+            
+            .tree-start-options {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .start-option {
+                width: 100%;
+                max-width: 300px;
+                padding: 25px;
+            }
+            
+            .member-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .radio-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .tree-node {
+                width: 140px;
+                padding: 10px;
+                margin: 0 5px;
+            }
+            
+            .main-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .siblings-container {
+                max-width: none;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .main-person-container {
+                min-width: auto;
+            }
+            
+            .main-person-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .sub-title {
+                font-size: 1rem;
+            }
+            
+            .avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .user-name {
+                font-size: 1.1rem;
+            }
+            
+            .member-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .member-option {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .tree-node {
+                width: 130px;
+                padding: 8px;
+                margin: 0 3px;
+            }
+            
+            .node-name {
+                font-size: 0.9rem;
+                min-height: 2rem;
+            }
+            
+            .node-relationship {
+                font-size: 0.8rem;
+                min-height: 1.5rem;
+            }
+            
+            .parents-level {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .parent-couple {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="main-title">Digital Family Tree</h1>
+            <p class="sub-title">My Family Tree</p>
+            <div class="user-info">
+                <div class="avatar">SA</div>
+                <div class="user-details">
+                    <div class="user-name">Salsabila Azahra Iqlima Puteri</div>
+                    <div class="user-id">Student ID: 252505026 - Information Systems</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Section -->
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-number" id="membersCount">0</div>
+                <div class="stat-label">Members</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="relationshipsCount">0</div>
+                <div class="stat-label">Relationships</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="generationsCount">0</div>
+                <div class="stat-label">Generations</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Sidebar -->
+            <div class="sidebar-left">
+                <div class="start-section">
+                    <h3 class="section-title">Start</h3>
+                    <button class="action-button" id="startNewTree">
+                        <i class="fas fa-plus-circle"></i> Start New Tree
+                    </button>
+                    <button class="action-button secondary" id="completeExample">
+                        <i class="fas fa-eye"></i> Complete Example
+                    </button>
+                </div>
+                
+                <div class="add-member-section">
+                    <h3 class="section-title">Add Member</h3>
+                    <div class="member-grid">
+                        <div class="member-option" data-type="yourself">
+                            <div class="member-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="member-label">Yourself</div>
+                        </div>
+                        <div class="member-option" data-type="parent">
+                            <div class="member-icon">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                            <div class="member-label">Parent</div>
+                        </div>
+                        <div class="member-option" data-type="spouse">
+                            <div class="member-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="member-label">Spouse</div>
+                        </div>
+                        <div class="member-option" data-type="sibling">
+                            <div class="member-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="member-label">Sibling</div>
+                        </div>
+                        <div class="member-option" data-type="child">
+                            <div class="member-icon">
+                                <i class="fas fa-baby"></i>
+                            </div>
+                            <div class="member-label">Child</div>
+                        </div>
+                        <div class="member-option" data-type="other">
+                            <div class="member-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="member-label">Other</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Center Area - Tree Visualization -->
+            <div class="tree-area" id="treeArea">
+                <div id="treeVisualization">
+                    <!-- Tree akan ditampilkan di sini -->
+                </div>
+                <div id="treePlaceholder" class="tree-placeholder">
+                    <h2>Your Family Tree</h2>
+                    <p>Start by adding yourself or load a complete example to visualize your family relationships</p>
+                    
+                    <div class="tree-start-options">
+                        <div class="start-option" id="optionNewTree">
+                            <div class="start-icon">
+                                <i class="fas fa-tree"></i>
+                            </div>
+                            <div class="start-label">Start New Tree</div>
+                            <div class="start-desc">Begin with yourself and build your family tree step by step</div>
+                        </div>
+                        
+                        <div class="start-option" id="optionExample">
+                            <div class="start-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="start-label">Complete Example</div>
+                            <div class="start-desc">Load a pre-made family tree example to see how it works</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Sidebar -->
+            <div class="sidebar-right">
+                <div class="controls-section">
+                    <h3 class="section-title">Controls</h3>
+                    <div class="control-buttons">
+                        <button class="control-button" id="deleteSelected">
+                            <i class="fas fa-user-minus"></i> Delete Selected
+                        </button>
+                        <button class="control-button" id="deleteAll">
+                            <i class="fas fa-trash-alt"></i> Delete All
+                        </button>
+                        <button class="control-button secondary" id="resetView">
+                            <i class="fas fa-sync-alt"></i> Reset View
+                        </button>
+                        <button class="control-button tertiary" id="exportData">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="selected-section">
+                    <h3 class="section-title">Selected Member</h3>
+                    <div class="selected-member-section">
+                        <div id="selectedPlaceholder" class="selected-placeholder">
+                            <i class="fas fa-user"></i>
+                            <p>No member selected</p>
+                            <p>Click on a family member to select</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Digital Family Tree &copy; 2025 - Information Systems Project</p>
+        </div>
+    </div>
+    
+    <!-- Modal for Adding Member -->
+    <div class="modal" id="addMemberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Family Member</h3>
+                <p id="modalSubtitle">Add a new member to your family tree</p>
+            </div>
+            
+            <div class="modal-body">
+                <form id="memberForm">
+                    <div class="form-group">
+                        <label for="memberName">Full Name</label>
+                        <input type="text" id="memberName" class="form-control" placeholder="Enter full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="memberGender">Gender</label>
+                        <select id="memberGender" class="form-control" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Relationship Options Container -->
+                    <div id="relationshipOptions" class="relationship-options">
+                        <p>Please select a member type</p>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn-secondary" id="modalCancel">Cancel</button>
+                <button type="button" class="btn-primary" id="modalAdd">Add Member</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class FamilyTree {
+            constructor() {
+                this.members = [];
+                this.relationships = [];
+                this.selectedMemberId = null;
+                this.nextId = 1;
+                this.generations = 0;
+                this.currentMemberType = '';
+                
+                this.init();
+            }
+            
+            init() {
+                this.initializeEventListeners();
+                this.updateStats();
+                this.renderTree();
+            }
+            
+            initializeEventListeners() {
+                // Event listeners...
+                document.getElementById('startNewTree').addEventListener('click', () => {
+                    if (confirm('Start new tree? This will remove all current members.')) {
+                        this.resetTree();
+                    }
+                });
+                
+                document.getElementById('completeExample').addEventListener('click', () => {
+                    this.loadExampleTree();
+                });
+                
+                document.querySelectorAll('.member-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        const type = option.getAttribute('data-type');
+                        this.showAddMemberModal(type);
+                    });
+                });
+                
+                document.getElementById('deleteSelected').addEventListener('click', () => {
+                    if (this.selectedMemberId) {
+                        if (confirm('Delete selected member?')) {
+                            this.deleteMember(this.selectedMemberId);
+                        }
+                    } else {
+                        alert('Please select a member first');
+                    }
+                });
+                
+                document.getElementById('deleteAll').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete all members?')) {
+                        this.resetTree();
+                    }
+                });
+                
+                document.getElementById('resetView').addEventListener('click', () => {
+                    this.renderTree();
+                    alert('View reset to default');
+                });
+                
+                document.getElementById('exportData').addEventListener('click', () => {
+                    this.exportData();
+                });
+                
+                document.getElementById('optionNewTree').addEventListener('click', () => {
+                    if (confirm('Start new tree? This will remove all current members.')) {
+                        this.resetTree();
+                    }
+                });
+                
+                document.getElementById('optionExample').addEventListener('click', () => {
+                    this.loadExampleTree();
+                });
+                
+                document.getElementById('modalCancel').addEventListener('click', () => {
+                    this.closeModal();
+                });
+                
+                document.getElementById('modalAdd').addEventListener('click', () => {
+                    this.addMember();
+                });
+                
+                window.addEventListener('click', (event) => {
+                    if (event.target === document.getElementById('addMemberModal')) {
+                        this.closeModal();
+                    }
+                });
+                
+                window.addEventListener('resize', () => {
+                    this.renderTree();
+                });
+            }
+            
+            showAddMemberModal(type) {
+                const modal = document.getElementById('addMemberModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalSubtitle = document.getElementById('modalSubtitle');
+                const relationshipOptions = document.getElementById('relationshipOptions');
+                
+                this.currentMemberType = type;
+                
+                const typeLabels = {
+                    'yourself': 'Yourself',
+                    'parent': 'Parent',
+                    'spouse': 'Spouse',
+                    'sibling': 'Sibling',
+                    'child': 'Child',
+                    'other': 'Other Relative'
+                };
+                
+                modalTitle.textContent = `Add ${typeLabels[type]}`;
+                modalSubtitle.textContent = `Add a new ${typeLabels[type].toLowerCase()} to your family tree`;
+                
+                let optionsHTML = '';
+                
+                switch(type) {
+                    case 'yourself':
+                        optionsHTML = '<p>You are adding yourself as the starting point of the family tree.</p>';
+                        break;
+                        
+                    case 'parent':
+                        optionsHTML = `
+                            <div class="form-group">
+                                <label>Parent Type:</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="father" name="parentType" value="father" required>
+                                        <label for="father">Father</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="stepFather" name="parentType" value="stepFather">
+                                        <label for="stepFather">Step Father</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="mother" name="parentType" value="mother" required>
+                                        <label for="mother">Mother</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="stepMother" name="parentType" value="stepMother">
+                                        <label for="stepMother">Step Mother</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Parent of:</label>
+                                <select id="parentOf" class="form-control" required>
+                                    <option value="">Select person</option>
+                                    ${this.members.map(member => 
+                                        `<option value="${member.id}">${member.name}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'spouse':
+                        optionsHTML = `
+                            <div class="form-group">
+                                <label>Spouse of:</label>
+                                <select id="spouseOf" class="form-control" required>
+                                    <option value="">Select person</option>
+                                    ${this.members.map(member => 
+                                        `<option value="${member.id}">${member.name}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Spouse Type:</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="husband" name="spouseType" value="husband" required>
+                                        <label for="husband">Husband</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="wife" name="spouseType" value="wife" required>
+                                        <label for="wife">Wife</label>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'sibling':
+                        optionsHTML = `
+                            <div class="form-group">
+                                <label>Sibling Type:</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="olderBrother" name="siblingType" value="olderBrother" required>
+                                        <label for="olderBrother">Older Brother</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="youngerBrother" name="siblingType" value="youngerBrother" required>
+                                        <label for="youngerBrother">Younger Brother</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="olderSister" name="siblingType" value="olderSister" required>
+                                        <label for="olderSister">Older Sister</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="youngerSister" name="siblingType" value="youngerSister" required>
+                                        <label for="youngerSister">Younger Sister</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Sibling of:</label>
+                                <select id="siblingOf" class="form-control" required>
+                                    <option value="">Select person</option>
+                                    ${this.members.map(member => 
+                                        `<option value="${member.id}">${member.name}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'child':
+                        optionsHTML = `
+                            <div class="form-group">
+                                <label>Child of:</label>
+                                <select id="childOf" class="form-control" required>
+                                    <option value="">Select parent</option>
+                                    ${this.members.map(member => 
+                                        `<option value="${member.id}">${member.name}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Child Type:</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="biologicalSon" name="childType" value="biologicalSon" required>
+                                        <label for="biologicalSon">Son (Biological)</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="biologicalDaughter" name="childType" value="biologicalDaughter" required>
+                                        <label for="biologicalDaughter">Daughter (Biological)</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="adoptedSon" name="childType" value="adoptedSon">
+                                        <label for="adoptedSon">Son (Adopted)</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="adoptedDaughter" name="childType" value="adoptedDaughter">
+                                        <label for="adoptedDaughter">Daughter (Adopted)</label>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'other':
+                        optionsHTML = `
+                            <div class="form-group">
+                                <label for="otherRelationship">Relationship Description</label>
+                                <input type="text" id="otherRelationship" class="form-control" placeholder="Example: Uncle, Aunt, Cousin, etc." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Related to:</label>
+                                <select id="relatedTo" class="form-control" required>
+                                    <option value="">Select person</option>
+                                    ${this.members.map(member => 
+                                        `<option value="${member.id}">${member.name}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        `;
+                        break;
+                }
+                
+                relationshipOptions.innerHTML = optionsHTML;
+                modal.style.display = 'flex';
+                document.getElementById('memberName').value = '';
+                document.getElementById('memberGender').value = '';
+            }
+            
+            closeModal() {
+                document.getElementById('addMemberModal').style.display = 'none';
+                document.getElementById('relationshipOptions').innerHTML = '<p>Please select a member type</p>';
+            }
+            
+            addMember() {
+                const name = document.getElementById('memberName').value.trim();
+                const gender = document.getElementById('memberGender').value;
+                
+                if (!name) {
+                    alert('Please enter a name');
+                    return;
+                }
+                
+                if (!gender) {
+                    alert('Please select gender');
+                    return;
+                }
+                
+                let isValid = true;
+                let errorMessage = '';
+                let relationship = '';
+                let relatedTo = null;
+                let relationshipType = '';
+                
+                switch(this.currentMemberType) {
+                    case 'parent':
+                        const parentType = document.querySelector('input[name="parentType"]:checked');
+                        const parentOf = document.getElementById('parentOf').value;
+                        if (!parentType) {
+                            isValid = false;
+                            errorMessage = 'Please select parent type';
+                        } else if (!parentOf) {
+                            isValid = false;
+                            errorMessage = 'Please select "Parent of"';
+                        } else {
+                            const parentMap = {
+                                'father': 'Father',
+                                'stepFather': 'Step Father',
+                                'mother': 'Mother',
+                                'stepMother': 'Step Mother'
+                            };
+                            relationship = parentMap[parentType.value];
+                            relationshipType = parentType.value;
+                            relatedTo = parseInt(parentOf);
+                        }
+                        break;
+                        
+                    case 'spouse':
+                        const spouseOf = document.getElementById('spouseOf').value;
+                        const spouseType = document.querySelector('input[name="spouseType"]:checked');
+                        if (!spouseOf) {
+                            isValid = false;
+                            errorMessage = 'Please select "Spouse of"';
+                        } else if (!spouseType) {
+                            isValid = false;
+                            errorMessage = 'Please select spouse type';
+                        } else {
+                            const existingSpouse = this.getSpouse(parseInt(spouseOf));
+                            
+                            if (existingSpouse) {
+                                isValid = false;
+                                errorMessage = `${this.members.find(m => m.id === parseInt(spouseOf))?.name} already has a spouse (${existingSpouse.name})`;
+                            } else {
+                                const spouseMap = {
+                                    'husband': 'Husband',
+                                    'wife': 'Wife'
+                                };
+                                relationship = spouseMap[spouseType.value];
+                                relationshipType = 'spouse';
+                                relatedTo = parseInt(spouseOf);
+                            }
+                        }
+                        break;
+                        
+                    case 'sibling':
+                        const siblingType = document.querySelector('input[name="siblingType"]:checked');
+                        const siblingOf = document.getElementById('siblingOf').value;
+                        if (!siblingType) {
+                            isValid = false;
+                            errorMessage = 'Please select sibling type';
+                        } else if (!siblingOf) {
+                            isValid = false;
+                            errorMessage = 'Please select "Sibling of"';
+                        } else {
+                            const siblingMap = {
+                                'olderBrother': 'Older Brother',
+                                'youngerBrother': 'Younger Brother',
+                                'olderSister': 'Older Sister',
+                                'youngerSister': 'Younger Sister'
+                            };
+                            relationship = siblingMap[siblingType.value];
+                            relationshipType = 'sibling';
+                            relatedTo = parseInt(siblingOf);
+                        }
+                        break;
+                        
+                    case 'child':
+                        const childType = document.querySelector('input[name="childType"]:checked');
+                        const childOf = document.getElementById('childOf').value;
+                        if (!childType) {
+                            isValid = false;
+                            errorMessage = 'Please select child type';
+                        } else if (!childOf) {
+                            isValid = false;
+                            errorMessage = 'Please select "Child of"';
+                        } else {
+                            const childMap = {
+                                'biologicalSon': 'Son (Biological)',
+                                'biologicalDaughter': 'Daughter (Biological)',
+                                'adoptedSon': 'Son (Adopted)',
+                                'adoptedDaughter': 'Daughter (Adopted)'
+                            };
+                            relationship = childMap[childType.value];
+                            relationshipType = 'child';
+                            relatedTo = parseInt(childOf);
+                        }
+                        break;
+                        
+                    case 'other':
+                        const otherRel = document.getElementById('otherRelationship').value;
+                        const relatedToInput = document.getElementById('relatedTo').value;
+                        if (!otherRel) {
+                            isValid = false;
+                            errorMessage = 'Please enter relationship description';
+                        } else if (!relatedToInput) {
+                            isValid = false;
+                            errorMessage = 'Please select "Related to"';
+                        } else {
+                            relationship = otherRel;
+                            relationshipType = 'other';
+                            relatedTo = parseInt(relatedToInput);
+                        }
+                        break;
+                        
+                    case 'yourself':
+                        if (this.members.some(m => m.relationshipType === 'yourself')) {
+                            isValid = false;
+                            errorMessage = 'Yourself already exists in the tree';
+                        } else {
+                            relationship = 'Yourself';
+                            relationshipType = 'yourself';
+                        }
+                        break;
+                }
+                
+                if (!isValid) {
+                    alert(errorMessage);
+                    return;
+                }
+                
+                let generation = 0;
+                if (relatedTo) {
+                    const relatedMember = this.members.find(m => m.id === relatedTo);
+                    if (relatedMember) {
+                        switch(relationshipType) {
+                            case 'father':
+                            case 'stepFather':
+                            case 'mother':
+                            case 'stepMother':
+                                generation = relatedMember.generation - 1;
+                                break;
+                            case 'child':
+                            case 'biologicalSon':
+                            case 'biologicalDaughter':
+                            case 'adoptedSon':
+                            case 'adoptedDaughter':
+                                generation = relatedMember.generation + 1;
+                                break;
+                            case 'spouse':
+                            case 'sibling':
+                            case 'other':
+                                generation = relatedMember.generation;
+                                break;
+                        }
+                    }
+                }
+                
+                const newMember = {
+                    id: this.nextId++,
+                    name: name,
+                    gender: gender,
+                    relationship: relationship,
+                    type: this.currentMemberType,
+                    relationshipType: relationshipType,
+                    generation: generation
+                };
+                
+                this.members.push(newMember);
+                
+                if (relatedTo) {
+                    if (relationshipType === 'father' || relationshipType === 'mother' || relationshipType === 'stepFather' || relationshipType === 'stepMother') {
+                        this.relationships.push({
+                            from: newMember.id,
+                            to: relatedTo,
+                            type: 'parent-child'
+                        });
+                    } else if (relationshipType === 'spouse') {
+                        this.relationships.push({
+                            from: newMember.id,
+                            to: relatedTo,
+                            type: 'spouse'
+                        });
+                    } else if (relationshipType === 'child') {
+                        this.relationships.push({
+                            from: relatedTo,
+                            to: newMember.id,
+                            type: 'parent-child'
+                        });
+                        
+                        const spouse = this.getSpouse(relatedTo);
+                        if (spouse) {
+                            this.relationships.push({
+                                from: spouse.id,
+                                to: newMember.id,
+                                type: 'parent-child'
+                            });
+                        }
+                    } else if (relationshipType === 'sibling') {
+                        this.relationships.push({
+                            from: relatedTo,
+                            to: newMember.id,
+                            type: 'sibling-other'
+                        });
+                        
+                        const existingSibling = this.members.find(m => m.id === relatedTo);
+                        if (existingSibling) {
+                            const parents = this.getParents(existingSibling);
+                            parents.forEach(parent => {
+                                this.relationships.push({
+                                    from: parent.id,
+                                    to: newMember.id,
+                                    type: 'parent-child'
+                                });
+                            });
+                        }
+                    } else if (relationshipType === 'other') {
+                        this.relationships.push({
+                            from: relatedTo,
+                            to: newMember.id,
+                            type: 'sibling-other'
+                        });
+                    }
+                }
+                
+                this.updateStats();
+                this.renderTree();
+                this.closeModal();
+                
+                alert(`${name} added as ${relationship}`);
+            }
+            
+            getParents(member) {
+                return this.relationships
+                    .filter(r => r.to === member.id && r.type === 'parent-child')
+                    .map(r => this.members.find(m => m.id === r.from))
+                    .filter(p => p);
+            }
+            
+            getSpouse(memberId) {
+                const spouseRel = this.relationships.find(r => 
+                    r.type === 'spouse' && 
+                    (r.from === memberId || r.to === memberId)
+                );
+                
+                if (spouseRel) {
+                    const spouseId = spouseRel.from === memberId ? spouseRel.to : spouseRel.from;
+                    return this.members.find(m => m.id === spouseId);
+                }
+                return null;
+            }
+            
+            getSiblings(member) {
+                const parents = this.getParents(member);
+                const siblings = new Set();
+                
+                parents.forEach(parent => {
+                    const parentChildren = this.relationships
+                        .filter(r => r.from === parent.id && r.type === 'parent-child')
+                        .map(r => this.members.find(m => m.id === r.to))
+                        .filter(c => c);
+                    
+                    parentChildren.forEach(child => {
+                        if (child.id !== member.id) {
+                            siblings.add(child);
+                        }
+                    });
+                });
+                
+                return Array.from(siblings);
+            }
+            
+            renderTree() {
+                const treeVisualization = document.getElementById('treeVisualization');
+                const treePlaceholder = document.getElementById('treePlaceholder');
+                
+                if (this.members.length === 0) {
+                    treeVisualization.style.display = 'none';
+                    treePlaceholder.style.display = 'flex';
+                    return;
+                }
+                
+                treeVisualization.style.display = 'block';
+                treePlaceholder.style.display = 'none';
+                
+                treeVisualization.innerHTML = `
+                    <div class="tree-container">
+                        <svg class="tree-lines" id="treeLines"></svg>
+                        <div class="tree-nodes" id="treeNodes"></div>
+                    </div>
+                `;
+                
+                const mainPerson = this.members.find(m => m.relationshipType === 'yourself') || this.members[0];
+                if (!mainPerson) return;
+                
+                const membersByGeneration = {};
+                this.members.forEach(member => {
+                    if (!membersByGeneration[member.generation]) {
+                        membersByGeneration[member.generation] = [];
+                    }
+                    membersByGeneration[member.generation].push(member);
+                });
+                
+                const generations = Object.keys(membersByGeneration).map(Number).sort((a, b) => a - b);
+                this.generations = generations.length;
+                
+                this.updateStats();
+                
+                this.renderTreeStructure(generations, membersByGeneration, mainPerson);
+            }
+            
+            renderTreeStructure(generations, membersByGeneration, mainPerson) {
+                const treeNodes = document.getElementById('treeNodes');
+                
+                let treeHTML = '';
+                
+                // Render grandparents (generation -2)
+                if (membersByGeneration[-2]) {
+                    treeHTML += this.renderGrandparentsLevel(membersByGeneration[-2]);
+                }
+                
+                // Render parents (generation -1)
+                if (membersByGeneration[-1]) {
+                    treeHTML += this.renderParentsLevel(membersByGeneration[-1]);
+                }
+                
+                // Render main level (generation 0)
+                if (membersByGeneration[0]) {
+                    treeHTML += this.renderMainLevel(membersByGeneration[0], mainPerson);
+                }
+                
+                // Render children (generation 1+)
+                generations.filter(g => g > 0).forEach(generation => {
+                    if (membersByGeneration[generation]) {
+                        treeHTML += this.renderChildrenLevel(membersByGeneration[generation], generation);
+                    }
+                });
+                
+                treeNodes.innerHTML = treeHTML;
+                
+                document.querySelectorAll('.tree-node').forEach(node => {
+                    const memberId = parseInt(node.dataset.id);
+                    node.addEventListener('click', () => {
+                        this.selectMember(memberId);
+                    });
+                });
+                
+                setTimeout(() => this.drawConnectingLines(), 100);
+            }
+            
+            renderGrandparentsLevel(grandparents) {
+                const couples = this.groupCouples(grandparents);
+                let html = '';
+                
+                if (couples.length > 0) {
+                    html += `<div class="tree-level">`;
+                    html += `<div class="parents-level">`;
+                    
+                    couples.forEach(couple => {
+                        html += `<div class="parent-couple">`;
+                        couple.forEach(parent => {
+                            html += this.renderNode(parent);
+                        });
+                        if (couple.length === 2) {
+                            html += `<div class="couple-connector"></div>`;
+                        }
+                        html += `</div>`;
+                    });
+                    
+                    html += `</div>`;
+                    html += `</div>`;
+                }
+                
+                return html;
+            }
+            
+            renderParentsLevel(parents) {
+                const couples = this.groupCouples(parents);
+                let html = '';
+                
+                if (parents.length > 0) {
+                    html += `<div class="tree-level">`;
+                    html += `<div class="parents-level">`;
+                    
+                    couples.forEach(couple => {
+                        html += `<div class="parent-couple">`;
+                        couple.forEach(parent => {
+                            html += this.renderNode(parent);
+                        });
+                        if (couple.length === 2) {
+                            html += `<div class="couple-connector"></div>`;
+                        }
+                        html += `</div>`;
+                    });
+                    
+                    html += `</div>`;
+                    html += `</div>`;
+                }
+                
+                return html;
+            }
+            
+            renderMainLevel(members, mainPerson) {
+                const mainPersonNode = members.find(m => m.id === mainPerson.id);
+                const spouses = members.filter(m => 
+                    this.relationships.some(r => 
+                        r.type === 'spouse' && 
+                        ((r.from === m.id && r.to === mainPerson.id) ||
+                         (r.to === m.id && r.from === mainPerson.id))
+                    )
+                );
+                const siblings = this.getSiblings(mainPerson).filter(s => s.generation === 0);
+                const otherRelatives = members.filter(m => 
+                    m.relationshipType === 'other' && 
+                    m.generation === 0 && 
+                    m.id !== mainPerson.id && 
+                    !spouses.some(s => s.id === m.id) && 
+                    !siblings.some(s => s.id === m.id)
+                );
+                
+                let html = `<div class="tree-level">`;
+                html += `<div class="main-level">`;
+                html += `<div class="main-row">`;
+                
+                // Left siblings (maksimal 2 siblings di kiri)
+                if (siblings.length > 0) {
+                    html += `<div class="siblings-container">`;
+                    const leftSiblings = siblings.slice(0, Math.min(2, siblings.length));
+                    leftSiblings.forEach(sibling => {
+                        html += this.renderNode(sibling);
+                    });
+                    html += `</div>`;
+                }
+                
+                // Main person and spouse
+                html += `<div class="main-person-container">`;
+                html += `<div class="main-person-row">`;
+                html += `<div class="main-person-card">`;
+                html += this.renderNode(mainPerson);
+                html += `</div>`;
+                
+                if (spouses.length > 0) {
+                    html += `<div class="spouse-container">`;
+                    html += `<div class="spouse-connector"></div>`;
+                    spouses.forEach(spouse => {
+                        html += `<div class="main-person-card">`;
+                        html += this.renderNode(spouse);
+                        html += `</div>`;
+                    });
+                    html += `</div>`;
+                }
+                
+                html += `</div>`;
+                html += `</div>`;
+                
+                // Right siblings atau other relatives
+                const remainingSiblings = siblings.slice(2);
+                const displayItems = [...remainingSiblings, ...otherRelatives].slice(0, 2);
+                
+                if (displayItems.length > 0) {
+                    html += `<div class="siblings-container">`;
+                    displayItems.forEach(item => {
+                        html += this.renderNode(item);
+                    });
+                    html += `</div>`;
+                }
+                
+                html += `</div>`;
+                html += `</div>`;
+                html += `</div>`;
+                
+                return html;
+            }
+            
+            renderChildrenLevel(children, generation) {
+                let html = `<div class="tree-level">`;
+                html += `<div class="children-level">`;
+                
+                children.forEach(child => {
+                    html += `<div class="main-person-card">`;
+                    html += this.renderNode(child);
+                    html += `</div>`;
+                });
+                
+                html += `</div>`;
+                html += `</div>`;
+                
+                return html;
+            }
+            
+            groupCouples(members) {
+                const couples = [];
+                const processedIds = new Set();
+                
+                members.forEach(member => {
+                    if (processedIds.has(member.id)) return;
+                    
+                    const spouseRel = this.relationships.find(r => 
+                        r.type === 'spouse' && 
+                        (r.from === member.id || r.to === member.id)
+                    );
+                    
+                    if (spouseRel) {
+                        const spouseId = spouseRel.from === member.id ? spouseRel.to : spouseRel.from;
+                        const spouse = members.find(m => m.id === spouseId);
+                        
+                        if (spouse) {
+                            couples.push([member, spouse]);
+                            processedIds.add(member.id);
+                            processedIds.add(spouse.id);
+                        } else {
+                            couples.push([member]);
+                            processedIds.add(member.id);
+                        }
+                    } else {
+                        couples.push([member]);
+                        processedIds.add(member.id);
+                    }
+                });
+                
+                return couples;
+            }
+            
+            renderNode(member) {
+                if (!member) return '';
+                const isSelected = member.id === this.selectedMemberId;
+                const genderClass = member.gender === 'male' ? 'male' : 'female';
+                const typeClass = member.type === 'other' ? 'other' : genderClass;
+                
+                return `
+                    <div class="tree-node ${typeClass} ${isSelected ? 'selected' : ''}" data-id="${member.id}">
+                        <div class="node-name">${member.name}</div>
+                        <div class="node-relationship">${member.relationship}</div>
+                        <div class="node-gender">${member.gender}</div>
+                    </div>
+                `;
+            }
+            
+            drawConnectingLines() {
+                const svg = document.getElementById('treeLines');
+                if (!svg) return;
+                
+                svg.innerHTML = '';
+                svg.setAttribute('width', '100%');
+                svg.setAttribute('height', '100%');
+                
+                this.relationships.forEach(rel => {
+                    const fromNode = document.querySelector(`.tree-node[data-id="${rel.from}"]`);
+                    const toNode = document.querySelector(`.tree-node[data-id="${rel.to}"]`);
+                    
+                    if (!fromNode || !toNode) return;
+                    
+                    let color = '#3498db';
+                    let width = 2;
+                    let dashArray = '';
+                    
+                    if (rel.type === 'spouse') {
+                        color = '#9b59b6';
+                        dashArray = '5,5';
+                    } else if (rel.type === 'sibling-other') {
+                        color = '#f39c12';
+                        dashArray = '3,3';
+                    }
+                    
+                    this.drawLine(fromNode, toNode, svg, color, width, dashArray);
+                });
+            }
+            
+            drawLine(fromNode, toNode, svg, color, width, dashArray = '') {
+                const fromRect = fromNode.getBoundingClientRect();
+                const toRect = toNode.getBoundingClientRect();
+                const containerRect = svg.getBoundingClientRect();
+                
+                const fromX = fromRect.left + fromRect.width / 2 - containerRect.left;
+                const fromY = fromRect.top + fromRect.height - containerRect.top;
+                const toX = toRect.left + toRect.width / 2 - containerRect.left;
+                const toY = toRect.top - containerRect.top;
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', fromX);
+                line.setAttribute('y1', fromY);
+                line.setAttribute('x2', toX);
+                line.setAttribute('y2', toY);
+                line.setAttribute('stroke', color);
+                line.setAttribute('stroke-width', width.toString());
+                if (dashArray) {
+                    line.setAttribute('stroke-dasharray', dashArray);
+                }
+                svg.appendChild(line);
+            }
+            
+            selectMember(memberId) {
+                this.selectedMemberId = memberId;
+                const member = this.members.find(m => m.id === memberId);
+                
+                if (member) {
+                    const selectedPlaceholder = document.getElementById('selectedPlaceholder');
+                    selectedPlaceholder.innerHTML = `
+                        <div class="selected-member">
+                            <i class="fas fa-user"></i>
+                            <h4>${member.name}</h4>
+                            <p>Relationship: ${member.relationship}</p>
+                            <p>Gender: ${member.gender}</p>
+                            <p>Type: ${member.type}</p>
+                        </div>
+                    `;
+                }
+                
+                document.querySelectorAll('.tree-node').forEach(node => {
+                    const nodeId = parseInt(node.dataset.id);
+                    if (nodeId === memberId) {
+                        node.classList.add('selected');
+                    } else {
+                        node.classList.remove('selected');
+                    }
+                });
+            }
+            
+            deleteMember(memberId) {
+                this.members = this.members.filter(m => m.id !== memberId);
+                this.relationships = this.relationships.filter(r => 
+                    r.from !== memberId && r.to !== memberId
+                );
+                
+                this.selectedMemberId = null;
+                this.updateStats();
+                this.renderTree();
+                
+                const selectedPlaceholder = document.getElementById('selectedPlaceholder');
+                selectedPlaceholder.innerHTML = `
+                    <i class="fas fa-user"></i>
+                    <p>No member selected</p>
+                    <p>Click on a family member to select</p>
+                `;
+            }
+            
+            resetTree() {
+                this.members = [];
+                this.relationships = [];
+                this.selectedMemberId = null;
+                this.nextId = 1;
+                this.generations = 0;
+                
+                this.updateStats();
+                this.renderTree();
+                
+                const selectedPlaceholder = document.getElementById('selectedPlaceholder');
+                selectedPlaceholder.innerHTML = `
+                    <i class="fas fa-user"></i>
+                    <p>No member selected</p>
+                    <p>Click on a family member to select</p>
+                `;
+                
+                alert('Tree has been reset');
+            }
+            
+            loadExampleTree() {
+                this.resetTree();
+                
+                const exampleMembers = [
+                    { name: "James Anderson", gender: "male", relationship: "Father", type: "parent", relationshipType: "father", generation: -1 },
+                    { name: "Emma Wilson", gender: "female", relationship: "Mother", type: "parent", relationshipType: "mother", generation: -1 },
+                    { name: "Lisa Brown", gender: "female", relationship: "Step Mother", type: "parent", relationshipType: "stepMother", generation: -1 },
+                    
+                    { name: "Salsabila Azahra Iqlima Puteri", gender: "female", relationship: "Yourself", type: "yourself", relationshipType: "yourself", generation: 0 },
+                    { name: "Oliver Smith", gender: "male", relationship: "Older Brother", type: "sibling", relationshipType: "sibling", generation: 0 },
+                    { name: "Sophia Brown", gender: "female", relationship: "Younger Sister", type: "sibling", relationshipType: "sibling", generation: 0 },
+                    { name: "Michael Johnson", gender: "male", relationship: "Half Brother", type: "sibling", relationshipType: "sibling", generation: 0 },
+                    { name: "William Johnson", gender: "male", relationship: "Husband", type: "spouse", relationshipType: "spouse", generation: 0 },
+                    { name: "David Wilson", gender: "male", relationship: "Uncle", type: "other", relationshipType: "other", generation: 0 },
+                    
+                    { name: "Henry Davis", gender: "male", relationship: "Son", type: "child", relationshipType: "biologicalSon", generation: 1 },
+                    { name: "Charlotte Taylor", gender: "female", relationship: "Daughter", type: "child", relationshipType: "biologicalDaughter", generation: 1 },
+                    { name: "Emma Johnson", gender: "female", relationship: "Daughter (Adopted)", type: "child", relationshipType: "adoptedDaughter", generation: 1 },
+                ];
+                
+                exampleMembers.forEach(member => {
+                    this.members.push({
+                        id: this.nextId++,
+                        ...member
+                    });
+                });
+                
+                this.relationships = [
+                    { from: 1, to: 4, type: 'parent-child' },
+                    { from: 1, to: 5, type: 'parent-child' },
+                    { from: 1, to: 6, type: 'parent-child' },
+                    
+                    { from: 2, to: 4, type: 'parent-child' },
+                    { from: 2, to: 5, type: 'parent-child' },
+                    { from: 2, to: 6, type: 'parent-child' },
+                    { from: 2, to: 7, type: 'parent-child' },
+                    
+                    { from: 3, to: 4, type: 'parent-child' },
+                    { from: 3, to: 7, type: 'parent-child' },
+                    
+                    { from: 4, to: 5, type: 'sibling-other' },
+                    { from: 4, to: 6, type: 'sibling-other' },
+                    { from: 4, to: 7, type: 'sibling-other' },
+                    { from: 5, to: 6, type: 'sibling-other' },
+                    { from: 5, to: 7, type: 'sibling-other' },
+                    { from: 6, to: 7, type: 'sibling-other' },
+                    
+                    { from: 8, to: 4, type: 'spouse' },
+                    
+                    { from: 4, to: 9, type: 'sibling-other' },
+                    
+                    { from: 4, to: 10, type: 'parent-child' },
+                    { from: 8, to: 10, type: 'parent-child' },
+                    { from: 4, to: 11, type: 'parent-child' },
+                    { from: 8, to: 11, type: 'parent-child' },
+                    { from: 4, to: 12, type: 'parent-child' },
+                    { from: 8, to: 12, type: 'parent-child' },
+                ];
+                
+                this.updateStats();
+                this.renderTree();
+                
+                alert('Complete example tree loaded!');
+            }
+            
+            updateStats() {
+                const membersCount = this.members.length;
+                const relationshipsCount = this.relationships.length;
+                
+                document.getElementById('membersCount').textContent = membersCount;
+                document.getElementById('relationshipsCount').textContent = relationshipsCount;
+                document.getElementById('generationsCount').textContent = this.generations;
+            }
+            
+            exportData() {
+                const data = {
+                    members: this.members,
+                    relationships: this.relationships,
+                    metadata: {
+                        exportedAt: new Date().toISOString(),
+                        totalMembers: this.members.length,
+                        totalRelationships: this.relationships.length,
+                        generations: this.generations
+                    }
+                };
+                
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'family-tree-data.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                alert('Family tree data exported successfully');
+            }
+        }
+        
+        // Initialize the application
+        const familyTree = new FamilyTree();
+        
+        // Add hover effects
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            document.querySelectorAll('.member-option').forEach(option => {
+                option.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                
+                option.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
